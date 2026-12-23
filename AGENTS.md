@@ -10,7 +10,7 @@ This file tells an AI coding agent (Claude Code, Codex, Cursor, Aider, etc.) how
 
 A single self-contained Swift `.app`. There is no separate backend, no Python, no Ollama.
 
-- **Speech-to-text:** WhisperKit running `distil-whisper-large-v3`, on-device, downloaded once on first use into `~/Documents/huggingface/`.
+- **Speech-to-text:** WhisperKit running Whisper large-v3 turbo (626 MB), on-device, downloaded once on first launch into `~/Library/Application Support/Voice Snippet/`.
 - **Formatter LLM:** Apple Foundation Models - built into macOS 26, no download.
 
 Everything runs on the user's Mac. No cloud, no API keys, no network egress except WhisperKit's one-time model download from Hugging Face.
@@ -114,7 +114,7 @@ open dist/VoiceSnippet.app
 There is no HTTP API to curl anymore. End-to-end verification means launching the app and recording a snippet. Tell the user to:
 
 1. Press `⌃⌘R`, say "test one two three", press `⌃⌘R` again.
-2. Wait. (First time: ~30s while WhisperKit downloads weights. Subsequent: <2s.)
+2. Wait. (First launch: a 626 MB download, then about 3 minutes of one-time preparation. Later: about 2s.)
 3. Confirm transcript appears in the app and on the clipboard.
 4. Press `⌘1` to invoke the Clean style. Confirm reformatted text replaces the clipboard.
 
@@ -129,7 +129,7 @@ If any step hangs or errors, see §6.
 | `setup.sh` exits on Apple Silicon check | `uname -m` returns `x86_64` | Intel Macs are not supported. Stop. |
 | `setup.sh` exits on macOS version check | `sw_vers -productVersion` < 26 | User must update macOS. Stop. |
 | `swift build` fails with `FoundationModels` symbol errors | `swift --version` < 6.0 | `softwareupdate --install --all`, then `xcode-select --install`. |
-| First recording hangs forever | Console.app, filter VoiceSnippet | WhisperKit is downloading the model (~1.5 GB). Be patient or check network. |
+| First recording hangs forever | Console.app, filter VoiceSnippet | The window shows whether the model is downloading (626 MB) or being prepared (about 3 minutes, once). Wait or check the network. |
 | Formatter (⌘1) silently fails or returns "Apple Intelligence is off" | System Settings → Apple Intelligence & Siri | User must enable Apple Intelligence. |
 | Formatter says "Apple Intelligence model is still downloading" | macOS is fetching the FM model | Wait - this is a one-time OS-level download, separate from WhisperKit's. |
 | App exits immediately on launch | Console.app, filter VoiceSnippet | Usually missing mic permission. Quit, rebuild, relaunch, accept prompts. |
@@ -145,7 +145,7 @@ There are very few knobs left. Listed for diagnosis only - agents should not cha
 
 | Where | What | Effect |
 |---|---|---|
-| `Sources/VoiceSnippet/Transcriber.swift` | `modelVariant` | Which Whisper model WhisperKit loads. Default `distil-whisper_distil-large-v3`. Other options listed at <https://huggingface.co/argmaxinc/whisperkit-coreml>. |
+| `Sources/VoiceSnippet/Transcriber.swift` | `modelVariant` | Which Whisper model WhisperKit loads. Default `openai_whisper-large-v3-v20240930_626MB`. Other options listed at <https://huggingface.co/argmaxinc/whisperkit-coreml>. |
 | `Sources/VoiceSnippet/Formatter.swift` | `stylePrompts` | The system prompt for each formatter style. |
 | `Sources/VoiceSnippet/Formatter.swift` | `GenerationOptions(temperature: 0.2)` | Sampling temperature for Foundation Models. |
 
@@ -176,7 +176,7 @@ voice-snippet/
 ## 9. What NOT to do
 
 - Don't `rm -rf ~/.voice-snippet/` - this is where user voice notes and their dictionary live. Delete only with explicit confirmation.
-- Don't modify `~/Documents/huggingface/` - evicting it forces a 1.5 GB re-download on next use.
+- Don't modify `~/Library/Application Support/Voice Snippet/` - evicting it forces a 626 MB re-download on next use.
 - Don't change hotkey bindings without asking.
 - Don't commit `dist/`, `.build/`, or `.swiftpm/` - they are gitignored.
 - Don't skip Gatekeeper with `sudo spctl --master-disable`; it affects the whole system.

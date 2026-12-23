@@ -15,7 +15,7 @@ Two modes:
 1. You press `⌃⌘R` anywhere on your Mac.
 2. Voice Snippet starts recording from your mic.
 3. You press `⌃⌘R` again (or release it, in push-to-talk mode) to stop.
-4. The audio is transcribed on-device by **WhisperKit** running `distil-whisper-large-v3`.
+4. The audio is transcribed on-device by **WhisperKit** running **Whisper large-v3 turbo**, compressed to 626 MB.
 5. The raw transcript is copied to your clipboard immediately.
 6. If you want, click a style (or hit `⌘1`–`⌘6`) and the transcript is rewritten by **Apple Foundation Models** (the on-device LLM that powers Apple Intelligence) - cleaned up, bulleted, as an email, etc. The result replaces the clipboard.
 
@@ -26,7 +26,7 @@ No cloud. No telemetry. No API keys. No Python. No Ollama. Just one `.app`.
 - **Apple Silicon Mac** (M1/M2/M3/M4)
 - **macOS 26 (Tahoe) or later** - Apple Foundation Models needs it
 - **Apple Intelligence enabled** - System Settings → Apple Intelligence & Siri
-- **~2 GB free disk space** - for the Whisper model on first run
+- **~1.5 GB free disk space** - for the Whisper model on first run
 
 That's the entire dependency list.
 
@@ -50,7 +50,7 @@ The first time you record, macOS will prompt for:
 
 ### What happens on first use
 
-The first time you open the app, WhisperKit downloads the `distil-whisper-large-v3` weights (~1.5 GB) into `~/Documents/huggingface/`. The first transcription takes ~30 seconds; every one after that takes under 2 seconds.
+The first time you open the app, it downloads the speech model (626 MB) into `~/Library/Application Support/Voice Snippet/`. Your Mac then prepares the model once, which took about 3 minutes on our test Mac. The window shows the progress. macOS may repeat the preparation after an update. Otherwise the app is ready a few seconds after launch, and short clips take about 2 seconds.
 
 The first time you press `⌘1`–`⌘6`, Foundation Models warms up on-device. No download - Apple ships the model with macOS.
 
@@ -88,7 +88,7 @@ That's it.
 |---|---|
 | `~/.voice-snippet/notes/YYYY-MM-DD.md` | Daily transcript log - one file per day, timestamped entries |
 | `~/.voice-snippet/notes/dictionary.json` | Custom vocabulary and context terms |
-| `~/Documents/huggingface/` | Cached WhisperKit / Whisper model weights |
+| `~/Library/Application Support/Voice Snippet/` | Cached WhisperKit / Whisper model weights |
 
 Open the voice-notes folder from the app via Settings → "Open voice-notes folder", or from terminal:
 
@@ -132,7 +132,7 @@ You can also type a custom instruction ("make it sound excited", "add emojis", e
 │                                                                │
 │   ┌─────────────────┐                                          │
 │   │ AVAudioRecorder │ ── temp .m4a ──▶ WhisperKit              │
-│   │ (mic capture)   │                  (distil-whisper-large-v3│
+│   │ (mic capture)   │                  (large-v3 turbo, 626 MB│
 │   └─────────────────┘                   on-device, MLX/CoreML) │
 │                                                  │             │
 │                                                  ▼             │
@@ -176,7 +176,9 @@ For a full notarized release (requires Apple Developer credentials):
 
 **"This Mac doesn't support Apple Intelligence"** - you're on a Mac without an M-series chip, or on macOS 25 or earlier. Speech-to-text still works.
 
-**First recording takes 30+ seconds** - WhisperKit is downloading the model (~1.5 GB) from Hugging Face. Only happens once. Subsequent transcriptions are sub-2-second.
+**"Preparing speech model" on first open** - normal. The Mac prepares the model for a few minutes, and may do it again after an update. You can record meanwhile; the text appears when the model is ready.
+
+**Upgrading from 2.1.0** - the old 1.5 GB model is no longer used. You can delete `~/Documents/huggingface/models/argmaxinc/whisperkit-coreml/distil-whisper_distil-large-v3` if no other app uses it.
 
 **Hotkeys don't fire** - another app has claimed `⌃⌘V` or `⌃⌘R`. Quit the other app, or edit the key codes in `Sources/VoiceSnippet/Backend.swift` → `Hotkey.register()`.
 

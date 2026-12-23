@@ -2,7 +2,7 @@
 # One-shot setup for Voice Snippet.
 #
 # Voice Snippet is a self-contained native Mac app:
-#   - Speech-to-text: WhisperKit (distil-whisper-large-v3, on-device, Swift)
+#   - Speech-to-text: WhisperKit (Whisper large-v3 turbo, on-device, Swift)
 #   - Formatter:      Apple Foundation Models (on-device, requires macOS 26+)
 #
 # By default this script downloads a pre-built VoiceSnippet.app from GitHub
@@ -79,9 +79,9 @@ Next steps:
      Right-click VoiceSnippet.app in Finder → Open → Open.
      You only need to do this once.
 
-  4. First recording downloads the speech model (~1.5 GB) into
-     ~/Library/Application Support/argmaxinc.WhisperKit/. Subsequent
-     recordings transcribe in seconds.
+  4. First launch downloads the speech model (626 MB) into
+     ~/Library/Application Support/Voice Snippet/ and prepares it once,
+     about 3 minutes. The window shows the progress.
 
 Want it in /Applications?   ./scripts/make-app.sh install
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

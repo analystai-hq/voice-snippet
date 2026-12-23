@@ -124,9 +124,13 @@ final class AppController: NSObject, NSApplicationDelegate {
         // explicitly instead of leaving a recording in an indefinite processing state.
         Task { [weak self] in
             do {
-                try await Transcriber.shared.preload()
+                try await Transcriber.shared.preload { status in
+                    Task { @MainActor in self?.state.modelStatus = status }
+                }
             } catch {
-                self?.state.phase = .error(error.localizedDescription)
+                // Don't interrupt a recording; it retries the model when it stops.
+                guard let self, case .idle = self.state.phase else { return }
+                self.state.phase = .error("Speech model not ready. Check your internet connection, then record again to retry.")
             }
         }
     }

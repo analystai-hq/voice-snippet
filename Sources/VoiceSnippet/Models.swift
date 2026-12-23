@@ -91,6 +91,8 @@ enum Phase { case idle, recording, processing, done, error(String) }
 
 final class AppState: ObservableObject {
     @Published var phase: Phase = .idle
+    /// Set while the speech model downloads or loads; nil when it is ready.
+    @Published var modelStatus: ModelStatus?
     @Published var lastText: String = ""
     @Published var currentText: String = ""
     @Published var customInstruction: String = ""

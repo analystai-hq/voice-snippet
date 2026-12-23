@@ -217,7 +217,7 @@ struct OnboardingView: View {
                               detail: "Toggle Voice Snippet on top of any app.")
             }
 
-            Text("Works best in English. After transcribing, your text is auto-pasted into whatever app you were just using.")
+            Text("Works best in English. The first time, a 626 MB speech model downloads and takes about 3 minutes to prepare. After transcribing, your text is auto-pasted into whatever app you were just using.")
                 .font(.system(size: 11))
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
@@ -356,12 +356,25 @@ struct MiniPill: View {
                             ProgressView()
                                 .controlSize(.small)
                                 .scaleEffect(0.62)
-                            Text("Transcribing…")
+                            Text(state.modelStatus?.message ?? "Transcribing…")
                                 .font(.system(size: 12, weight: .medium))
                                 .foregroundColor(.orange)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
                             ProcessingDots()
                                 .frame(width: 34, height: 10)
                         }
+                    } else if let status = state.modelStatus {
+                        Text(status.message)
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                    } else if case .error(let message) = state.phase {
+                        Text(message)
+                            .font(.system(size: 11))
+                            .foregroundColor(.pink)
+                            .lineLimit(2)
                     } else if !state.lastText.isEmpty {
                         Text(state.currentText)
                             .font(.system(size: 12))
@@ -571,7 +584,7 @@ struct RecordTab: View {
                             }
                             .buttonStyle(.plain)
                             .disabled(isProcessing)
-                            Text(isProcessing ? "Transcribing" : (isRecording ? "Tap to stop" : (state.lastText.isEmpty ? "Tap to record" : "New recording")))
+                            Text(isProcessing ? (state.modelStatus == nil ? "Transcribing" : "Waiting for the model") : (isRecording ? "Tap to stop" : (state.lastText.isEmpty ? "Tap to record" : "New recording")))
                                 .font(.system(size: 10))
                                 .foregroundColor(.secondary)
                         }
@@ -695,8 +708,8 @@ struct RecordTab: View {
     }
     private var statusText: String {
         switch state.phase {
-        case .idle: return "Ready"; case .recording: return "Recording…"
-        case .processing: return "Transcribing…"; case .done: return "Saved"
+        case .idle: return state.modelStatus?.message ?? "Ready"; case .recording: return "Recording…"
+        case .processing: return state.modelStatus?.message ?? "Transcribing…"; case .done: return "Saved"
         case .error(let m): return "Error: \(m)"
         }
     }
@@ -970,7 +983,7 @@ struct SettingsTab: View {
             // Info
             VStack(alignment: .leading, spacing: 6) {
                 Text("Engine").font(.system(size: 11, weight: .semibold)).foregroundColor(.secondary)
-                Text("Speech: distil-whisper-large-v3 (WhisperKit, on-device)")
+                Text("Speech: Whisper large-v3 turbo (WhisperKit, on-device)")
                     .font(.system(size: 11)).foregroundColor(.secondary)
                 Text("Format: Apple Foundation Models (on-device)")
                     .font(.system(size: 11)).foregroundColor(.secondary)
@@ -989,7 +1002,7 @@ struct SettingsTab: View {
 
             Spacer()
 
-            Text("Voice Snippet · v2.1.0")
+            Text("Voice Snippet · v2.2.0")
                 .font(.system(size: 10))
                 .foregroundStyle(.tertiary)
                 .frame(maxWidth: .infinity, alignment: .center)

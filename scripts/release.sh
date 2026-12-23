@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 ./scripts/notarize.sh
 
 echo "==> packaging tarball"
-tar -czf dist/VoiceSnippet.app.tar.gz -C dist VoiceSnippet.app
+tar --uid 0 --gid 0 --uname root --gname wheel -czf dist/VoiceSnippet.app.tar.gz -C dist VoiceSnippet.app
 
 echo "==> packaging zip"
 ditto -c -k --keepParent dist/VoiceSnippet.app dist/VoiceSnippet.app.zip
